@@ -1,0 +1,42 @@
+extend type Query {
+    "List bookings, optionally filtered by resource, status, or a time range"
+    ListBookings(
+        resource_id: Int @eq
+        status: String @eq
+        from: DateTime @where(operator: ">=", key: "start_time")
+        to: DateTime @where(operator: "<=", key: "end_time")
+    ): [Booking!]! @all @guard
+
+    "Get a single booking by id"
+    GetBooking(id: ID! @eq): Booking @find @guard
+
+    """
+    Checks whether a resource is free for a given time window, against
+    its own availability window and any overlapping confirmed bookings.
+    """
+    CheckAvailability(resource_id: ID!, start_time: DateTime!, end_time: DateTime!): Boolean!
+        @field(resolver: "BookingQuery@checkAvailability")
+}
+
+extend type Mutation {
+    """
+    Proxies to booking-service POST /bookings.
+    """
+    CreateBooking(resource_id: ID!, start_time: DateTime!, end_time: DateTime!): Booking!
+        @guard
+        @field(resolver: "BookingMutator@create")
+
+    """
+    Proxies to booking-service PUT /bookings/:id.
+    """
+    UpdateBooking(id: ID!, start_time: DateTime, end_time: DateTime): Booking!
+        @guard
+        @field(resolver: "BookingMutator@update")
+
+    """
+    Proxies to booking-service PATCH /bookings/:id/cancel.
+    """
+    CancelBooking(id: ID!): Booking!
+        @guard
+        @field(resolver: "BookingMutator@cancel")
+}

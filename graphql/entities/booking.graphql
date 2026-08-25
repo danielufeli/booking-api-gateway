@@ -1,0 +1,47 @@
+extend type Query {
+    "List bookings, optionally filtered by resource, status, and date range"
+    ListBookings(
+        resource_id: Int @eq
+        status: String @eq
+      
+    ): [Booking!]! @paginate
+
+    "Get a single booking by id"
+    GetBooking(id: ID! @eq): Booking @find
+}
+
+extend type Mutation {
+    "Create a new booking through booking-service"
+    CreateBooking(
+        resource_id: Int!
+        start_time: DateTime!
+        end_time: DateTime!
+    ): Booking!
+        @guard
+        @field(resolver: "BookingMutator@create")
+
+    "Update an existing booking through booking-service"
+    UpdateBooking(
+        id: ID!
+        resource_id: Int
+        start_time: DateTime
+        end_time: DateTime
+    ): Booking!
+        @guard
+        @field(resolver: "BookingMutator@update")
+
+    "Cancel an existing booking through booking-service"
+    CancelBooking(id: ID!): Booking!
+        @guard
+        @field(resolver: "BookingMutator@cancel")
+}
+
+extend type Query {
+    "Check which resources are available during a time range"
+    CheckAvailability(
+        start_time: DateTime!
+        end_time: DateTime!
+        type: String
+    ): [Resource!]!
+        @field(resolver: "BookingQuery@checkAvailability")
+}

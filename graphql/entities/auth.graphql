@@ -5,6 +5,12 @@ extend type Mutation {
     """
     SignUp(email: String!, password: String!): AuthPayload!
         @field(resolver: "AuthMutator@signUp")
+      
+    """
+    Proxies to booking-service POST /auth/signin.
+    """
+    SignIn(email: String!, password: String!): AuthPayload!
+        @field(resolver: "AuthMutator@signIn")
 }
 
 extend type Query {

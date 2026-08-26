@@ -32,7 +32,10 @@ class AuthService
     // signIn() is intentionally left out — that's part of the assignment.
     // It's the same shape as signUp(): post to booking-service's
     // POST /auth/signin and return the response.
-
+public function signIn(array $data)
+{
+    return $this->network->post('/auth/signin', $data)['data'];
+}
     /**
      * Used by AuthServiceProvider's guard to resolve who the current
      * request's bearer token belongs to. Only the `id` in the response

@@ -1,0 +1,11 @@
+type Booking {
+    id: ID!
+    uuid: String!
+    resource_id: Int!
+    user_id: Int!
+    start_time: DateTime!
+    end_time: DateTime!
+    status: String!
+    created_at: DateTime!
+    updated_at: DateTime!
+}
